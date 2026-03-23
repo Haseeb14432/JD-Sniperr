@@ -6,6 +6,7 @@ WEBHOOK = "https://discord.com/api/webhooks/1485669323451400379/kMvuycqO2HecDDlf
 URL = "https://www.jdsports.co.uk/product/blue-technicals-quartz-tracksuit/19719749/"
 TARGET = "M"
 
+
 last_state = None
 
 def send(msg):
@@ -25,30 +26,18 @@ with sync_playwright() as p:
             # Search anywhere on page for your size text
             size_elements = page.locator(f"text={TARGET}")
 
-            if size_elements.count() == 0:
-                current_state = "NOT_PRESENT"
-            else:
+            current_state = "NOT_FOUND"
+
+            if size_elements.count() > 0:
                 el = size_elements.first
                 disabled = el.get_attribute("disabled")
-
                 if disabled is None:
                     current_state = "IN_STOCK"
-                else:
-                    current_state = "OUT_OF_STOCK"
 
-            # Only send message when state changes
-            if current_state != last_state:
-
-                if current_state == "IN_STOCK":
-                    send(f"🚨 RESTOCK DETECTED 🚨 {TARGET}\n{URL}")
-
-                elif current_state == "OUT_OF_STOCK":
-                    send(f"❌ OUT OF STOCK ❌ {TARGET}\n{URL}")
-
-                elif current_state == "NOT_PRESENT":
-                    send(f"⚠️ SIZE NOT PRESENT ⚠️ {TARGET}\n{URL}")
-
-                print("STATE CHANGED:", current_state)
+            # 🔥 send only if truly IN STOCK
+            if current_state == "IN_STOCK" and last_state != "IN_STOCK":
+                send(f"🚨 RESTOCK DETECTED 🚨 {TARGET}\n{URL}")
+                print("STOCK FOUND")
 
             last_state = current_state
             print("checked:", current_state)
